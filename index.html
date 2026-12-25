@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHV STUDIO SONG — Browser Music Production Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #050508;
+      --bg-card: #0d0d14;
+      --bg-card-hover: #14141f;
+      --border-subtle: rgba(168, 85, 247, 0.18);
+      --neon-purple: #a855f7;
+      --neon-blue: #3b82f6;
+      --neon-cyan: #06b6d4;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Neon Background Glow */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(168, 85, 247, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 88% 20%, rgba(6, 182, 212, 0.10) 0%, transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(59, 130, 246, 0.08) 0%, transparent 45%);
+    }
+
+    /* Glass & Card Styling */
+    .studio-card {
+      background: rgba(13, 13, 20, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 1rem;
+      backdrop-filter: blur(12px);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .studio-card:hover {
+      border-color: rgba(168, 85, 247, 0.28);
+    }
+
+    .neon-glow-purple {
+      box-shadow: 0 0 20px rgba(168, 85, 247, 0.28), inset 0 0 12px rgba(168, 85, 247, 0.08);
+    }
+
+    .neon-glow-cyan {
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.25);
+    }
+
+    .text-gradient {
+      background: linear-gradient(90deg, #a855f7, #3b82f6, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #a855f7, #3b82f6);
+      color: #fff;
+      font-weight: 600;
+      border-radius: 0.75rem;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 18px rgba(168, 85, 247, 0.35);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(6, 182, 212, 0.4);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e5e7eb;
+      font-weight: 500;
+      border-radius: 0.75rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(168, 85, 247, 0.16);
+      border-color: rgba(168, 85, 247, 0.45);
+    }
+
+    /* Custom Studio Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #1f2030;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #06b6d4, #a855f7);
+      border: 2px solid #fff;
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.7);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #06b6d4, #a855f7);
+      border: 2px solid #fff;
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.7);
+      cursor: pointer;
+    }
+
+    /* Navigation Active State */
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(168, 85, 247, 0.22), rgba(6, 182, 212, 0.08));
+      border-color: rgba(168, 85, 247, 0.5);
+      color: #fff;
+    }
+
+    .tab-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #08080c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b2342;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #a855f7;
+    }
+
+    .preset-btn.active {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(6, 182, 212, 0.25));
+      border-color: #06b6d4;
+      color: #fff;
+      box-shadow: 0 0 14px rgba(6, 182, 212, 0.3);
+    }
+
+    .dropzone-active {
+      border-color: #06b6d4 !important;
+      background: rgba(6, 182, 212, 0.08) !important;
+      box-shadow: 0 0 24px rgba(6, 182, 212, 0.25);
+    }
+
+    /* Pulse indicator for recording */
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.18); }
+    }
+    .rec-dot {
+      animation: recPulse 1s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+  <div class="ambient-bg"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
+
+  <!-- Sidebar Navigation (Desktop) / Top Header (Mobile) -->
+  <aside class="relative z-20 w-full lg:w-64 lg:min-h-screen bg-[#08080e]/95 border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col shrink-0">
+    <!-- Brand -->
+    <div class="p-4 lg:p-5 flex items-center justify-between lg:justify-start gap-3 border-b border-white/5">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 via-blue-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-purple-500/30 shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-extrabold tracking-tight text-sm lg:text-base text-gradient leading-tight">SHV STUDIO SONG</h1>
+          <p class="text-[11px] text-gray-400">Pro Browser DAW</p>
+        </div>
+      </div>
+      <!-- Quick Project Save Indicator on Mobile -->
+      <button id="mobile-save-btn" class="lg:hidden btn-secondary px-3 py-1.5 text-xs">Save</button>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="flex lg:flex-col gap-1.5 p-2.5 lg:p-3 overflow-x-auto lg:overflow-x-visible no-scrollbar">
+      <button data-tab="dashboard" class="nav-item active flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-transparent text-xs lg:text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition whitespace-nowrap">
+        <svg class="w-4 h-4 shrink-0 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span>Home</span>
+      </button>
+      <button data-tab="studio" class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-transparent text-xs lg:text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition whitespace-nowrap">
+        <svg class="w-4 h-4 shrink-0 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>
+        <span>Music Studio</span>
+      </button>
+      <button data-tab="recorder" class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-transparent text-xs lg:text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition whitespace-nowrap">
+        <svg class="w-4 h-4 shrink-0 text-pink-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+        <span>Voice Recorder</span>
+      </button>
+      <button data-tab="effects" class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-transparent text-xs lg:text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition whitespace-nowrap">
+        <svg class="w-4 h-4 shrink-0 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+        <span>Audio Effects</span>
+      </button>
+      <button data-tab="export" class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-transparent text-xs lg:text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition whitespace-nowrap">
+        <svg class="w-4 h-4 shrink-0 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        <span>Export Studio</span>
+      </button>
+      <button data-tab="projects" class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-transparent text-xs lg:text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition whitespace-nowrap">
+        <svg class="w-4 h-4 shrink-0 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+        <span>My Projects</span>
+      </button>
+      <button data-tab="about" class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-transparent text-xs lg:text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition whitespace-nowrap">
+        <svg class="w-4 h-4 shrink-0 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>About</span>
+      </button>
+    </nav>
+
+    <!-- Active Project Card (Desktop) -->
+    <div class="mt-auto p-4 hidden lg:block border-t border-white/5">
+      <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+        <p class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">Active Project</p>
+        <p id="sidebar-project-name" class="text-sm font-bold text-white truncate mt-0.5">Untitled Session</p>
+        <p id="sidebar-preset-name" class="text-xs text-cyan-400 mt-1">Preset: Custom Mix</p>
+        <button id="sidebar-save-btn" class="mt-3 w-full btn-primary py-2 text-xs">Save to Local DB</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="relative z-10 flex-1 flex flex-col min-w-0 max-h-screen overflow-y-auto">
+    <!-- Top Master Status Bar -->
+    <header class="sticky top-0 z-20 bg-[#050508]/85 backdrop-blur-md border-b border-white/10 px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span id="page-title" class="text-sm lg:text-base font-bold text-white">Home Dashboard</span>
+        <span id="engine-status" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Audio Engine Ready</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-gray-400 hidden sm:inline">Preset:</span>
+        <span id="header-preset-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-500/40 text-purple-200">Custom Mix</span>
+        <button id="quick-export-btn" class="btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Export
+        </button>
+      </div>
+    </header>
+
+    <!-- Content Container -->
+    <div class="p-4 lg:p-6 space-y-6 pb-20">
+
+      <!-- ==================== 1. HOME DASHBOARD ==================== -->
+      <section id="tab-dashboard" class="tab-section active space-y-6">
+        <!-- Hero Banner -->
+        <div class="studio-card neon-glow-purple p-6 lg:p-8 relative overflow-hidden">
+          <div class="relative z-10 max-w-2xl">
+            <span class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 mb-4">
+              100% Browser-Based • Web Audio API • No Login Required
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+              Create, Remix &amp; Master in <span class="text-gradient">SHV STUDIO SONG</span>
+            </h2>
+            <p class="mt-3 text-sm sm:text-base text-gray-300 leading-relaxed">
+              Upload your tracks, record studio vocals, apply 15 instant music style presets (Lo-Fi, Slow + Reverb, Deep Bass, Nightcore &amp; more), mix on a multi-track timeline, and export real processed WAV audio directly from your browser.
+            </p>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <button data-goto="studio" class="btn-primary px-5 py-2.5 text-sm">Open Music Studio</button>
+              <button data-goto="recorder" class="btn-secondary px-5 py-2.5 text-sm">Record Voice</button>
+              <button data-goto="effects" class="btn-secondary px-5 py-2.5 text-sm">Explore 15 Presets</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="studio-card p-4">
+            <p class="text-xs text-gray-400">Loaded Tracks</p>
+            <p id="stat-tracks" class="text-2xl font-extrabold text-cyan-400 mt-1">0</p>
+          </div>
+          <div class="studio-card p-4">
+            <p class="text-xs text-gray-400">Style Presets</p>
+            <p class="text-2xl font-extrabold text-purple-400 mt-1">15</p>
+          </div>
+          <div class="studio-card p-4">
+            <p class="text-xs text-gray-400">DSP Effects</p>
+            <p class="text-2xl font-extrabold text-blue-400 mt-1">13</p>
+          </div>
+          <div class="studio-card p-4">
+            <p class="text-xs text-gray-400">Saved Projects</p>
+            <p id="stat-projects" class="text-2xl font-extrabold text-emerald-400 mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- Feature Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="studio-card p-5 space-y-2">
+            <div class="w-9 h-9 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center font-bold">01</div>
+            <h3 class="font-bold text-white">Multi-Track Mixing</h3>
+            <p class="text-xs text-gray-400 leading-relaxed">Upload MP3, WAV, M4A, or OGG files with real Canvas waveforms, trim start/end, fade in/out, mute, solo, and start offsets.</p>
+          </div>
+          <div class="studio-card p-5 space-y-2">
+            <div class="w-9 h-9 rounded-lg bg-blue-500/20 text-blue-300 flex items-center justify-center font-bold">02</div>
+            <h3 class="font-bold text-white">Real-Time DSP Rack</h3>
+            <p class="text-xs text-gray-400 leading-relaxed">Every slider drives real Web Audio API nodes: Bass Boost, Treble, 3-Band EQ, Convolver Reverb, Delay/Echo, Filters, Compressor &amp; Distortion.</p>
+          </div>
+          <div class="studio-card p-5 space-y-2">
+            <div class="w-9 h-9 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center font-bold">03</div>
+            <h3 class="font-bold text-white">Offline WAV Export</h3>
+            <p class="text-xs text-gray-400 leading-relaxed">Render your full multi-track session through the entire effects chain using OfflineAudioContext into a crisp 44.1kHz or 48kHz WAV download.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. MUSIC STUDIO ==================== -->
+      <section id="tab-studio" class="tab-section space-y-5">
+        <!-- Upload Dropzone -->
+        <div id="dropzone" class="studio-card border-2 border-dashed border-purple-500/35 p-6 text-center cursor-pointer transition hover:border-cyan-400/60">
+          <input id="audio-file-input" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" multiple class="hidden" />
+          <div class="mx-auto w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500/25 to-cyan-500/25 flex items-center justify-center mb-3">
+            <svg class="w-6 h-6 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+          </div>
+          <p class="text-sm font-semibold text-white">Drag &amp; drop audio files here, or <span class="text-cyan-400 underline">browse</span></p>
+          <p class="text-xs text-gray-400 mt-1">Supports MP3, WAV, M4A, OGG • Multiple tracks supported</p>
+        </div>
+
+        <!-- Master Transport & Live Visualizer -->
+        <div class="studio-card p-4 lg:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button id="transport-play" class="btn-primary px-4 py-2 text-xs sm:text-sm flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Play
+              </button>
+              <button id="transport-pause" class="btn-secondary px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg> Pause
+              </button>
+              <button id="transport-stop" class="btn-secondary px-3.5 py-2 text-xs sm:text-sm flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg> Stop
+              </button>
+              <button id="transport-loop" class="btn-secondary px-3 py-2 text-xs sm:text-sm" title="Toggle Loop">
+                Loop: <span id="loop-state" class="text-gray-400 font-semibold">OFF</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-mono">
+              <span id="time-current" class="text-cyan-400 font-bold text-sm">00:00.0</span>
+              <span class="text-gray-500">/</span>
+              <span id="time-total" class="text-gray-300 text-sm">00:00.0</span>
+            </div>
+          </div>
+
+          <!-- Master Timeline Scrubber -->
+          <div class="space-y-1">
+            <input id="master-scrubber" type="range" min="0" max="100" step="0.1" value="0" />
+          </div>
+
+          <!-- Visualizer Header & Canvas -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-gray-300">Live Audio Visualizer</span>
+              <div class="flex gap-1.5 flex-wrap">
+                <button data-vis="bars" class="vis-mode-btn active text-[11px] px-2.5 py-1 rounded-lg border border-cyan-500/50 bg-cyan-500/20 text-cyan-200">Bars</button>
+                <button data-vis="waveform" class="vis-mode-btn text-[11px] px-2.5 py-1 rounded-lg border border-white/10 bg-white/5 text-gray-300">Waveform</button>
+                <button data-vis="bass" class="vis-mode-btn text-[11px] px-2.5 py-1 rounded-lg border border-white/10 bg-white/5 text-gray-300">Bass Pulse</button>
+                <button data-vis="spectrum" class="vis-mode-btn text-[11px] px-2.5 py-1 rounded-lg border border-white/10 bg-white/5 text-gray-300">Spectrum</button>
+              </div>
+            </div>
+            <div class="rounded-xl overflow-hidden bg-[#06060b] border border-white/10 h-36 sm:h-44 relative">
+              <canvas id="visualizer-canvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Multi-Track Timeline List -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">Multi-Track Timeline (<span id="track-count-label">0</span>)</h3>
+            <button id="clear-tracks-btn" class="text-xs text-red-400 hover:text-red-300 transition">Clear All</button>
+          </div>
+          <div id="tracks-container" class="space-y-3">
+            <div class="studio-card p-8 text-center text-gray-400 text-sm">
+              No tracks loaded yet. Upload audio files above or record your voice to start mixing.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. VOICE RECORDER STUDIO ==================== -->
+      <section id="tab-recorder" class="tab-section space-y-5">
+        <div class="studio-card p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-white">Voice Recording Studio</h2>
+              <p class="text-xs text-gray-400 mt-0.5">Microphone permission is requested only when you click Record.</p>
+            </div>
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10">
+              <span id="rec-indicator" class="w-2.5 h-2.5 rounded-full bg-gray-500"></span>
+              <span id="rec-status-text" class="text-xs font-medium text-gray-300">Idle</span>
+              <span id="rec-timer" class="text-xs font-mono text-cyan-400 ml-1">00:00</span>
+            </div>
+          </div>
+
+          <!-- Recorder Controls -->
+          <div class="flex flex-wrap gap-3">
+            <button id="rec-start-btn" class="btn-primary px-5 py-2.5 text-sm flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-400"></span> Start Recording
+            </button>
+            <button id="rec-pause-btn" disabled class="btn-secondary px-4 py-2.5 text-sm disabled:opacity-40">Pause</button>
+            <button id="rec-resume-btn" disabled class="btn-secondary px-4 py-2.5 text-sm disabled:opacity-40 hidden">Resume</button>
+            <button id="rec-stop-btn" disabled class="btn-secondary px-4 py-2.5 text-sm disabled:opacity-40">Stop</button>
+            <label class="flex items-center gap-2 text-xs text-gray-300 ml-auto cursor-pointer select-none">
+              <input id="rec-play-bg" type="checkbox" class="accent-purple-500 w-4 h-4 rounded" />
+              Play studio tracks while recording
+            </label>
+          </div>
+
+          <!-- Voice Effects before adding -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-white/10">
+            <div class="p-3.5 rounded-xl bg-white/5 space-y-2">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-semibold text-gray-200">Voice Reverb Send</label>
+                <span id="val-voice-reverb" class="text-xs font-mono text-cyan-400">0%</span>
+              </div>
+              <input id="voice-reverb" type="range" min="0" max="100" value="0" />
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/5 space-y-2">
+              <div class="flex justify-between items-center">
+                <label class="text-xs font-semibold text-gray-200">Voice Echo Send</label>
+                <span id="val-voice-echo" class="text-xs font-mono text-cyan-400">0%</span>
+              </div>
+              <input id="voice-echo" type="range" min="0" max="100" value="0" />
+            </div>
+          </div>
+
+          <!-- Preview Area -->
+          <div id="rec-preview-box" class="hidden p-4 rounded-xl bg-[#07070d] border border-purple-500/30 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-purple-300">Recorded Take Preview</span>
+              <span id="rec-file-size" class="text-xs text-gray-400"></span>
+            </div>
+            <audio id="rec-audio-player" controls class="w-full h-10"></audio>
+            <div class="flex flex-wrap gap-2">
+              <button id="rec-add-track-btn" class="btn-primary px-4 py-2 text-xs">Add to Music Studio Timeline</button>
+              <button id="rec-discard-btn" class="btn-secondary px-4 py-2 text-xs text-red-300">Re-record / Discard</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. AUDIO EFFECTS & 15 PRESETS ==================== -->
+      <section id="tab-effects" class="tab-section space-y-5">
+        <!-- 15 Music Style Presets -->
+        <div class="studio-card p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-white">15 One-Click Music Style Presets</h2>
+            <button id="reset-fx-btn" class="btn-secondary px-3 py-1.5 text-xs">Reset All FX</button>
+          </div>
+          <div id="presets-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5"></div>
+        </div>
+
+        <!-- DSP Effects Rack -->
+        <div class="studio-card p-5 space-y-4">
+          <h3 class="text-base font-bold text-white">Advanced Web Audio DSP Rack</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="fx-rack-grid">
+            <!-- Generated/controlled via JS with clean markup -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. EXPORT STUDIO ==================== -->
+      <section id="tab-export" class="tab-section space-y-5">
+        <div class="studio-card p-6 space-y-5 max-w-3xl">
+          <div>
+            <h2 class="text-lg font-bold text-white">Export Studio</h2>
+            <p class="text-xs text-gray-400 mt-1">Renders all active tracks (trims, offsets, fades, mute/solo) through your full DSP effects chain using <code class="text-cyan-400">OfflineAudioContext</code>.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label class="text-xs font-semibold text-gray-300">Output Filename</label>
+              <input id="export-filename" type="text" value="SHV_STUDIO_SONG_Mix" class="w-full px-3.5 py-2.5 rounded-xl bg-[#07070c] border border-white/15 text-sm text-white focus:border-cyan-400 outline-none" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-semibold text-gray-300">Export Format</label>
+              <select id="export-format" class="w-full px-3.5 py-2.5 rounded-xl bg-[#07070c] border border-white/15 text-sm text-white focus:border-cyan-400 outline-none">
+                <option value="wav-16">WAV (16-bit PCM — Universal)</option>
+                <option value="wav-24">WAV (24-bit PCM — Studio Master)</option>
+              </select>
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-semibold text-gray-300">Sample Rate / Quality</label>
+              <select id="export-samplerate" class="w-full px-3.5 py-2.5 rounded-xl bg-[#07070c] border border-white/15 text-sm text-white focus:border-cyan-400 outline-none">
+                <option value="44100">Standard Quality (44.1 kHz)</option>
+                <option value="48000">High Quality (48.0 kHz)</option>
+              </select>
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-semibold text-gray-300">Applied Preset</label>
+              <div id="export-preset-info" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-purple-300 font-medium">Custom Mix</div>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div id="export-progress-wrap" class="hidden space-y-2">
+            <div class="flex justify-between text-xs">
+              <span id="export-progress-label" class="text-cyan-300">Rendering audio...</span>
+              <span id="export-progress-pct" class="font-mono text-white">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
+              <div id="export-progress-bar" class="h-full bg-gradient-to-r from-purple-500 via-blue-500 to-cyan-400 transition-all duration-200" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button id="render-export-btn" class="btn-primary px-6 py-2.5 text-sm">Render &amp; Download Song</button>
+            <a id="export-download-link" class="hidden btn-secondary px-5 py-2.5 text-sm text-emerald-300 border-emerald-500/40" download>Download Last Render</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. MY PROJECTS (IndexedDB) ==================== -->
+      <section id="tab-projects" class="tab-section space-y-5">
+        <div class="studio-card p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-white">My Projects (IndexedDB)</h2>
+            <p class="text-xs text-gray-400">Saved locally in your browser with full effect settings &amp; track metadata.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="proj-new-btn" class="btn-secondary px-3.5 py-2 text-xs">New Project</button>
+            <button id="proj-save-btn" class="btn-primary px-4 py-2 text-xs">Save Current</button>
+            <button id="proj-export-json-btn" class="btn-secondary px-3.5 py-2 text-xs">Export JSON</button>
+          </div>
+        </div>
+
+        <div class="studio-card p-4 flex flex-wrap items-center gap-3">
+          <label class="text-xs text-gray-400 font-medium">Current Project Name:</label>
+          <input id="project-name-input" type="text" value="Untitled Session" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-[#07070c] border border-white/15 text-sm text-white focus:border-purple-400 outline-none" />
+        </div>
+
+        <div id="projects-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="studio-card p-6 text-sm text-gray-400 col-span-full text-center">No saved projects yet. Click "Save Current" to store your session in IndexedDB.</div>
+        </div>
+      </section>
+
+      <!-- ==================== 7. ABOUT ==================== -->
+      <section id="tab-about" class="tab-section space-y-5 max-w-3xl">
+        <div class="studio-card p-6 lg:p-8 space-y-4">
+          <h2 class="text-2xl font-extrabold text-gradient">About SHV STUDIO SONG</h2>
+          <p class="text-sm text-gray-300 leading-relaxed">
+            SHV STUDIO SONG is a lightweight, privacy-first, single-file browser-based music production workstation designed for creators on both desktop and mobile devices. All audio decoding, real-time DSP filtering, voice recording, visualization, and offline WAV mastering happen locally on your device using native Web Audio APIs.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs text-gray-300">
+            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">✓ Zero backend or login required</div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">✓ Real Web Audio API DSP chain</div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">✓ Local IndexedDB project storage</div>
+            <div class="p-3.5 rounded-xl bg-white/5 border border-white/10">✓ OfflineAudioContext WAV export</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    /* =========================================================================
+       SHV STUDIO SONG — CORE APPLICATION SCRIPT
+       Web Audio API + Canvas API + MediaRecorder API + IndexedDB
+       ========================================================================= */
+
+    // ---------- Utility Helpers ----------
+    const $ = (id) => document.getElementById(id);
+    const fmtTime = (sec) => {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      const ds = Math.floor((sec - Math.floor(sec)) * 10);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${ds}`;
+    };
+    const fmtBytes = (bytes) => {
+      if (!bytes) return '0 KB';
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    };
+
+    function showToast(msg, type = 'info') {
+      const colors = {
+        info: 'border-cyan-500/40 bg-[#0d101c] text-cyan-200',
+        success: 'border-emerald-500/40 bg-[#0a1814] text-emerald-200',
+        error: 'border-red-500/40 bg-[#1a0b0e] text-red-200',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs font-medium shadow-xl transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      $('toast-container').appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // ---------- Default Effects State & 15 Presets ----------
+    const FX_DEFINITIONS = [
+      { key: 'bass', label: 'Bass Boost', min: -12, max: 18, step: 0.5, unit: ' dB', def: 0 },
+      { key: 'treble', label: 'Treble', min: -12, max: 15, step: 0.5, unit: ' dB', def: 0 },
+      { key: 'eqLow', label: 'EQ Low (120Hz)', min: -12, max: 12, step: 0.5, unit: ' dB', def: 0 },
+      { key: 'eqMid', label: 'EQ Mid (1kHz)', min: -12, max: 12, step: 0.5, unit: ' dB', def: 0 },
+      { key: 'eqHigh', label: 'EQ High (6kHz)', min: -12, max: 12, step: 0.5, unit: ' dB', def: 0 },
+      { key: 'reverb', label: 'Reverb Mix', min: 0, max: 100, step: 1, unit: '%', def: 0 },
+      { key: 'echo', label: 'Echo / Delay Mix', min: 0, max: 100, step: 1, unit: '%', def: 0 },
+      { key: 'delayTime', label: 'Delay Time', min: 0.05, max: 0.9, step: 0.01, unit: 's', def: 0.32 },
+      { key: 'stereoWidth', label: 'Stereo Width', min: 0, max: 100, step: 1, unit: '%', def: 50 },
+      { key: 'speed', label: 'Playback Speed', min: 0.5, max: 1.6, step: 0.01, unit: 'x', def: 1.0 },
+      { key: 'lowpass', label: 'Low Pass Filter', min: 400, max: 20000, step: 50, unit: ' Hz', def: 20000 },
+      { key: 'highpass', label: 'High Pass Filter', min: 20, max: 2000, step: 10, unit: ' Hz', def: 20 },
+      { key: 'compressor', label: 'Compressor', min: 0, max: 100, step: 1, unit: '%', def: 20 },
+      { key: 'distortion', label: 'Distortion', min: 0, max: 100, step: 1, unit: '%', def: 0 },
+      { key: 'volume', label: 'Master Volume', min: 0, max: 150, step: 1, unit: '%', def: 100 },
+    ];
+
+    const PRESETS = {
+      'Lo-Fi': { bass: 5, treble: -5, eqLow: 3, eqMid: 1, eqHigh: -4, reverb: 28, echo: 12, delayTime: 0.35, stereoWidth: 45, speed: 0.92, lowpass: 3800, highpass: 90, compressor: 45, distortion: 14, volume: 100 },
+      'Slow + Reverb': { bass: 4, treble: -2, eqLow: 2, eqMid: 0, eqHigh: -1, reverb: 68, echo: 18, delayTime: 0.42, stereoWidth: 85, speed: 0.84, lowpass: 12000, highpass: 40, compressor: 30, distortion: 0, volume: 105 },
+      'Deep Bass': { bass: 14, treble: 1, eqLow: 8, eqMid: -2, eqHigh: 1, reverb: 10, echo: 0, delayTime: 0.25, stereoWidth: 55, speed: 1.0, lowpass: 18000, highpass: 20, compressor: 60, distortion: 6, volume: 95 },
+      'Nightcore': { bass: 2, treble: 5, eqLow: 0, eqMid: 2, eqHigh: 4, reverb: 14, echo: 5, delayTime: 0.18, stereoWidth: 65, speed: 1.25, lowpass: 20000, highpass: 60, compressor: 35, distortion: 0, volume: 100 },
+      'Slowed': { bass: 3, treble: -2, eqLow: 2, eqMid: 0, eqHigh: -2, reverb: 15, echo: 0, delayTime: 0.3, stereoWidth: 55, speed: 0.82, lowpass: 14000, highpass: 30, compressor: 25, distortion: 0, volume: 100 },
+      'Reverb': { bass: 0, treble: 1, eqLow: 0, eqMid: 0, eqHigh: 1, reverb: 72, echo: 10, delayTime: 0.38, stereoWidth: 90, speed: 1.0, lowpass: 16000, highpass: 50, compressor: 25, distortion: 0, volume: 100 },
+      'Echo': { bass: 0, treble: 0, eqLow: 0, eqMid: 1, eqHigh: 0, reverb: 15, echo: 62, delayTime: 0.44, stereoWidth: 75, speed: 1.0, lowpass: 16000, highpass: 60, compressor: 20, distortion: 0, volume: 100 },
+      'Chill Music': { bass: 4, treble: -2, eqLow: 3, eqMid: -1, eqHigh: -2, reverb: 38, echo: 22, delayTime: 0.36, stereoWidth: 70, speed: 0.96, lowpass: 9500, highpass: 50, compressor: 35, distortion: 0, volume: 100 },
+      'Cinematic': { bass: 7, treble: 3, eqLow: 4, eqMid: 1, eqHigh: 3, reverb: 65, echo: 20, delayTime: 0.48, stereoWidth: 100, speed: 0.95, lowpass: 18500, highpass: 35, compressor: 55, distortion: 0, volume: 105 },
+      'Ambient': { bass: 1, treble: -3, eqLow: 0, eqMid: -2, eqHigh: -2, reverb: 85, echo: 48, delayTime: 0.62, stereoWidth: 100, speed: 0.9, lowpass: 7500, highpass: 80, compressor: 30, distortion: 0, volume: 100 },
+      'Acoustic': { bass: 1, treble: 3, eqLow: 1, eqMid: 2, eqHigh: 3, reverb: 22, echo: 6, delayTime: 0.2, stereoWidth: 60, speed: 1.0, lowpass: 19000, highpass: 70, compressor: 25, distortion: 0, volume: 100 },
+      'Vintage Radio': { bass: -8, treble: -6, eqLow: -6, eqMid: 6, eqHigh: -5, reverb: 12, echo: 8, delayTime: 0.22, stereoWidth: 10, speed: 0.98, lowpass: 2900, highpass: 380, compressor: 65, distortion: 26, volume: 105 },
+      'Dreamy': { bass: 3, treble: 2, eqLow: 2, eqMid: -1, eqHigh: 2, reverb: 76, echo: 36, delayTime: 0.46, stereoWidth: 95, speed: 0.93, lowpass: 11000, highpass: 65, compressor: 35, distortion: 0, volume: 102 },
+      'Dark Music': { bass: 9, treble: -5, eqLow: 6, eqMid: -2, eqHigh: -5, reverb: 50, echo: 26, delayTime: 0.5, stereoWidth: 70, speed: 0.87, lowpass: 4800, highpass: 30, compressor: 55, distortion: 18, volume: 100 },
+      'Custom Mix': { bass: 0, treble: 0, eqLow: 0, eqMid: 0, eqHigh: 0, reverb: 0, echo: 0, delayTime: 0.32, stereoWidth: 50, speed: 1.0, lowpass: 20000, highpass: 20, compressor: 20, distortion: 0, volume: 100 },
+    };
+
+    // ---------- Application State ----------
+    const state = {
+      projectId: 'proj_' + Date.now(),
+      projectName: 'Untitled Session',
+      activePreset: 'Custom Mix',
+      fx: { ...PRESETS['Custom Mix'] },
+      tracks: [],
+      isPlaying: false,
+      loop: false,
+      playOffset: 0,
+      playStartTime: 0,
+      visMode: 'bars',
+    };
+
+    // ---------- Web Audio Engine ----------
+    let audioCtx = null;
+    let masterNodes = null;
+    let activeSources = [];
+    let impulseBuffer = null;
+
+    function createImpulseResponse(ctx, duration = 2.4, decay = 2.6) {
+      const rate = ctx.sampleRate;
+      const length = Math.floor(rate * duration);
+      const impulse = ctx.createBuffer(2, length, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = impulse.getChannelData(ch);
+        for (let i = 0; i < length; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
+        }
+      }
+      return impulse;
+    }
+
+    function makeDistortionCurve(amount) {
+      const k = amount * 2.5;
+      const n = 44100;
+      const curve = new Float32Array(n);
+      const deg = Math.PI / 180;
+      for (let i = 0; i < n; i++) {
+        const x = (i * 2) / n - 1;
+        curve[i] = k === 0 ? x : ((3 + k) * x * 20 * deg) / (Math.PI + k * Math.abs(x));
+      }
+      return curve;
+    }
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        buildMasterChain();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function buildMasterChain() {
+      const ctx = audioCtx;
+      const input = ctx.createGain();
+      const bass = ctx.createBiquadFilter(); bass.type = 'lowshelf'; bass.frequency.value = 100;
+      const treble = ctx.createBiquadFilter(); treble.type = 'highshelf'; treble.frequency.value = 8000;
+      const eqLow = ctx.createBiquadFilter(); eqLow.type = 'peaking'; eqLow.frequency.value = 120; eqLow.Q.value = 1;
+      const eqMid = ctx.createBiquadFilter(); eqMid.type = 'peaking'; eqMid.frequency.value = 1000; eqMid.Q.value = 1;
+      const eqHigh = ctx.createBiquadFilter(); eqHigh.type = 'peaking'; eqHigh.frequency.value = 6000; eqHigh.Q.value = 1;
+      const highpass = ctx.createBiquadFilter(); highpass.type = 'highpass'; highpass.frequency.value = 20;
+      const lowpass = ctx.createBiquadFilter(); lowpass.type = 'lowpass'; lowpass.frequency.value = 20000;
+      const distortion = ctx.createWaveShaper(); distortion.oversample = '2x';
+      const compressor = ctx.createDynamicsCompressor();
+
+      // Reverb wet/dry
+      impulseBuffer = createImpulseResponse(ctx);
+      const convolver = ctx.createConvolver();
+      convolver.buffer = impulseBuffer;
+      const reverbWet = ctx.createGain();
+      const dryGain = ctx.createGain();
+
+      // Echo/Delay wet/feedback
+      const delay = ctx.createDelay(1.5);
+      const delayFeedback = ctx.createGain();
+      const delayWet = ctx.createGain();
+
+      // Stereo Width panner subtle L/R widening using master bus
+      const masterGain = ctx.createGain();
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.82;
+
+      // Connect series chain
+      input.connect(bass);
+      bass.connect(treble);
+      treble.connect(eqLow);
+      eqLow.connect(eqMid);
+      eqMid.connect(eqHigh);
+      eqHigh.connect(highpass);
+      highpass.connect(lowpass);
+      lowpass.connect(distortion);
+      distortion.connect(compressor);
+
+      // Split to dry, reverb, delay
+      compressor.connect(dryGain);
+      dryGain.connect(masterGain);
+
+      compressor.connect(convolver);
+      convolver.connect(reverbWet);
+      reverbWet.connect(masterGain);
+
+      compressor.connect(delay);
+      delay.connect(delayFeedback);
+      delayFeedback.connect(delay);
+      delay.connect(delayWet);
+      delayWet.connect(masterGain);
+
+      masterGain.connect(analyser);
+      analyser.connect(ctx.destination);
+
+      masterNodes = {
+        input, bass, treble, eqLow, eqMid, eqHigh,
+        highpass, lowpass, distortion, compressor,
+        convolver, reverbWet, dryGain, delay, delayFeedback, delayWet,
+        masterGain, analyser,
+      };
+      applyFxToLiveNodes();
+    }
+
+    function applyFxToLiveNodes() {
+      if (!masterNodes || !audioCtx) return;
+      const fx = state.fx;
+      const now = audioCtx.currentTime;
+      masterNodes.bass.gain.setTargetAtTime(fx.bass, now, 0.02);
+      masterNodes.treble.gain.setTargetAtTime(fx.treble, now, 0.02);
+      masterNodes.eqLow.gain.setTargetAtTime(fx.eqLow, now, 0.02);
+      masterNodes.eqMid.gain.setTargetAtTime(fx.eqMid, now, 0.02);
+      masterNodes.eqHigh.gain.setTargetAtTime(fx.eqHigh, now, 0.02);
+      masterNodes.lowpass.frequency.setTargetAtTime(fx.lowpass, now, 0.02);
+      masterNodes.highpass.frequency.setTargetAtTime(fx.highpass, now, 0.02);
+      masterNodes.distortion.curve = makeDistortionCurve(fx.distortion);
+      masterNodes.compressor.threshold.setTargetAtTime(-fx.compressor * 0.4, now, 0.02);
+      masterNodes.compressor.ratio.setTargetAtTime(1 + (fx.compressor / 100) * 11, now, 0.02);
+      masterNodes.reverbWet.gain.setTargetAtTime(fx.reverb / 100, now, 0.03);
+      masterNodes.delay.delayTime.setTargetAtTime(fx.delayTime, now, 0.03);
+      masterNodes.delayFeedback.gain.setTargetAtTime(Math.min(0.75, (fx.echo / 100) * 0.65), now, 0.03);
+      masterNodes.delayWet.gain.setTargetAtTime((fx.echo / 100) * 0.85, now, 0.03);
+      masterNodes.masterGain.gain.setTargetAtTime(fx.volume / 100, now, 0.02);
+
+      // Update live playbackRate on active sources
+      activeSources.forEach(({ source }) => {
+        try { source.playbackRate.setTargetAtTime(fx.speed, now, 0.03); } catch {}
+      });
+    }
+
+    // ---------- Track Helpers & Playback ----------
+    function getTotalDuration() {
+      let max = 0;
+      state.tracks.forEach((t) => {
+        const len = Math.max(0, t.trimEnd - t.trimStart);
+        const end = t.offset + len / state.fx.speed;
+        if (end > max) max = end;
+      });
+      return max;
+    }
+
+    function stopPlaybackSources() {
+      activeSources.forEach(({ source }) => {
+        try { source.onended = null; source.stop(); source.disconnect(); } catch {}
+      });
+      activeSources = [];
+    }
+
+    function startPlayback(fromOffset = state.playOffset) {
+      if (state.tracks.length === 0) {
+        showToast('Upload or record an audio track first.', 'error');
+        return;
+      }
+      const ctx = ensureAudioContext();
+      stopPlaybackSources();
+
+      const hasSolo = state.tracks.some((t) => t.solo);
+      const now = ctx.currentTime;
+      state.playStartTime = now - fromOffset;
+      state.playOffset = fromOffset;
+      state.isPlaying = true;
+
+      let scheduledCount = 0;
+      state.tracks.forEach((t) => {
+        const audible = hasSolo ? t.solo : !t.muted;
+        if (!audible) return;
+
+        const playLen = Math.max(0.05, t.trimEnd - t.trimStart);
+        const trackEndTimeline = t.offset + playLen / state.fx.speed;
+        if (fromOffset >= trackEndTimeline) return;
+
+        const source = ctx.createBufferSource();
+        source.buffer = t.buffer;
+        source.playbackRate.value = state.fx.speed;
+
+        const gainNode = ctx.createGain();
+        const panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+
+        let startWhen = now;
+        let bufferOffset = t.trimStart;
+        let dur = playLen;
+
+        if (fromOffset < t.offset) {
+          startWhen = now + (t.offset - fromOffset);
+        } else {
+          const elapsed = (fromOffset - t.offset) * state.fx.speed;
+          bufferOffset = t.trimStart + elapsed;
+          dur = playLen - elapsed;
+        }
+
+        // Volume & Fade In / Out
+        const vol = t.volume;
+        gainNode.gain.setValueAtTime(vol, startWhen);
+        if (t.fadeIn > 0 && fromOffset <= t.offset + 0.05) {
+          gainNode.gain.setValueAtTime(0.0001, startWhen);
+          gainNode.gain.linearRampToValueAtTime(vol, startWhen + Math.min(t.fadeIn, dur / state.fx.speed));
+        }
+        if (t.fadeOut > 0) {
+          const fadeStart = startWhen + Math.max(0, dur / state.fx.speed - t.fadeOut);
+          gainNode.gain.setValueAtTime(vol, fadeStart);
+          gainNode.gain.linearRampToValueAtTime(0.0001, startWhen + dur / state.fx.speed);
+        }
+
+        if (panner) {
+          panner.pan.value = (t.pan || 0) * (state.fx.stereoWidth / 50);
+          source.connect(gainNode);
+          gainNode.connect(panner);
+          panner.connect(masterNodes.input);
+        } else {
+          source.connect(gainNode);
+          gainNode.connect(masterNodes.input);
+        }
+
+        source.start(startWhen, bufferOffset, dur);
+        activeSources.push({ source, gainNode });
+        scheduledCount++;
+      });
+
+      if (scheduledCount === 0) {
+        state.isPlaying = false;
+        showToast('No audible tracks at this position (check Mute/Solo).', 'error');
+      }
+    }
+
+    function pausePlayback() {
+      if (!state.isPlaying || !audioCtx) return;
+      state.playOffset = Math.max(0, audioCtx.currentTime - state.playStartTime);
+      state.isPlaying = false;
+      stopPlaybackSources();
+    }
+
+    function stopPlayback() {
+      state.isPlaying = false;
+      state.playOffset = 0;
+      stopPlaybackSources();
+      $('master-scrubber').value = 0;
+      $('time-current').textContent = '00:00.0';
+    }
+
+    // ---------- Waveform Rendering ----------
+    function drawWaveform(canvas, buffer, color = '#06b6d4') {
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(200, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(48, Math.floor(rect.height * dpr));
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width || 300;
+      const h = rect.height || 56;
+      ctx.clearRect(0, 0, w, h);
+
+      const data = buffer.getChannelData(0);
+      const step = Math.ceil(data.length / w);
+      const amp = h / 2;
+
+      const grad = ctx.createLinearGradient(0, 0, w, 0);
+      grad.addColorStop(0, '#a855f7');
+      grad.addColorStop(0.5, '#3b82f6');
+      grad.addColorStop(1, color);
+      ctx.fillStyle = grad;
+
+      for (let i = 0; i < w; i++) {
+        let min = 1.0, max = -1.0;
+        for (let j = 0; j < step; j++) {
+          const datum = data[i * step + j];
+          if (datum === undefined) break;
+          if (datum < min) min = datum;
+          if (datum > max) max = datum;
+        }
+        const y = (1 + min) * amp;
+        const barH = Math.max(1, (max - min) * amp);
+        ctx.fillRect(i, y, 1.2, barH);
+      }
+    }
+
+    // ---------- Render Tracks UI ----------
+    function renderTracks() {
+      const container = $('tracks-container');
+      $('track-count-label').textContent = state.tracks.length;
+      $('stat-tracks').textContent = state.tracks.length;
+      $('time-total').textContent = fmtTime(getTotalDuration());
+
+      if (state.tracks.length === 0) {
+        container.innerHTML = `<div class="studio-card p-8 text-center text-gray-400 text-sm">No tracks loaded yet. Upload audio files above or record your voice to start mixing.</div>`;
+        return;
+      }
+
+      container.innerHTML = '';
+      state.tracks.forEach((t, idx) => {
+        const card = document.createElement('div');
+        card.className = 'studio-card p-4 space-y-3';
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-white truncate">${t.name}</p>
+              <p class="text-[11px] text-gray-400">${fmtTime(t.duration)} • ${fmtBytes(t.size)} • Track #${idx + 1}</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button data-action="mute" data-id="${t.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${t.muted ? 'bg-red-500/30 border-red-400 text-red-200' : 'bg-white/5 border-white/10 text-gray-300'}">M</button>
+              <button data-action="solo" data-id="${t.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${t.solo ? 'bg-amber-500/30 border-amber-400 text-amber-200' : 'bg-white/5 border-white/10 text-gray-300'}">S</button>
+              <button data-action="dup" data-id="${t.id}" class="btn-secondary px-2.5 py-1 text-xs">Dup</button>
+              <button data-action="del" data-id="${t.id}" class="btn-secondary px-2.5 py-1 text-xs text-red-300">Del</button>
+            </div>
+          </div>
+
+          <div class="h-14 rounded-lg bg-[#06060b] border border-white/10 overflow-hidden">
+            <canvas id="wave-${t.id}" class="w-full h-full block"></canvas>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-xs">
+            <div class="space-y-1">
+              <div class="flex justify-between text-gray-400"><span>Vol</span><span class="font-mono text-cyan-400">${Math.round(t.volume * 100)}%</span></div>
+              <input data-prop="volume" data-id="${t.id}" type="range" min="0" max="1.5" step="0.01" value="${t.volume}" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-gray-400"><span>Start Offset</span><span class="font-mono text-cyan-400">${t.offset.toFixed(1)}s</span></div>
+              <input data-prop="offset" data-id="${t.id}" type="range" min="0" max="60" step="0.5" value="${t.offset}" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-gray-400"><span>Trim Start</span><span class="font-mono text-cyan-400">${t.trimStart.toFixed(1)}s</span></div>
+              <input data-prop="trimStart" data-id="${t.id}" type="range" min="0" max="${Math.max(0.1, t.duration - 0.1)}" step="0.1" value="${t.trimStart}" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-gray-400"><span>Trim End</span><span class="font-mono text-cyan-400">${t.trimEnd.toFixed(1)}s</span></div>
+              <input data-prop="trimEnd" data-id="${t.id}" type="range" min="0.1" max="${t.duration}" step="0.1" value="${t.trimEnd}" />
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-gray-400"><span>Fade In/Out</span><span class="font-mono text-cyan-400">${t.fadeIn.toFixed(1)}s</span></div>
+              <input data-prop="fadeIn" data-id="${t.id}" type="range" min="0" max="8" step="0.1" value="${t.fadeIn}" />
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+        requestAnimationFrame(() => {
+          const c = $(`wave-${t.id}`);
+          if (c && t.buffer) drawWaveform(c, t.buffer);
+        });
+      });
+
+      // Bind Track Events
+      container.querySelectorAll('button[data-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          const t = state.tracks.find((x) => x.id === id);
+          if (!t) return;
+          if (btn.dataset.action === 'mute') t.muted = !t.muted;
+          if (btn.dataset.action === 'solo') t.solo = !t.solo;
+          if (btn.dataset.action === 'del') {
+            state.tracks = state.tracks.filter((x) => x.id !== id);
+            showToast(`Removed ${t.name}`, 'info');
+          }
+          if (btn.dataset.action === 'dup') {
+            const copy = { ...t, id: 'trk_' + Date.now() + Math.random().toString(36).slice(2, 6), name: t.name + ' (Copy)' };
+            state.tracks.push(copy);
+            showToast(`Duplicated ${t.name}`, 'success');
+          }
+          renderTracks();
+        });
+      });
+
+      container.querySelectorAll('input[data-prop]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          const id = inp.dataset.id;
+          const prop = inp.dataset.prop;
+          const val = parseFloat(inp.value);
+          const t = state.tracks.find((x) => x.id === id);
+          if (!t) return;
+          t[prop] = val;
+          if (prop === 'fadeIn') t.fadeOut = val;
+          if (prop === 'trimStart' && t.trimStart >= t.trimEnd) t.trimEnd = Math.min(t.duration, t.trimStart + 0.1);
+          if (prop === 'trimEnd' && t.trimEnd <= t.trimStart) t.trimStart = Math.max(0, t.trimEnd - 0.1);
+          $('time-total').textContent = fmtTime(getTotalDuration());
+          inp.previousElementSibling.lastElementChild.textContent =
+            prop === 'volume' ? `${Math.round(val * 100)}%` : `${val.toFixed(1)}s`;
+        });
+      });
+    }
+
+    // ---------- File Upload ----------
+    async function handleAudioFiles(fileList) {
+      const ctx = ensureAudioContext();
+      for (const file of fileList) {
+        try {
+          const arr = await file.arrayBuffer();
+          const buffer = await ctx.decodeAudioData(arr);
+          state.tracks.push({
+            id: 'trk_' + Date.now() + Math.random().toString(36).slice(2, 6),
+            name: file.name.replace(/\.[^/.]+$/, ''),
+            size: file.size,
+            duration: buffer.duration,
+            buffer,
+            volume: 1.0,
+            muted: false,
+            solo: false,
+            offset: 0,
+            trimStart: 0,
+            trimEnd: buffer.duration,
+            fadeIn: 0,
+            fadeOut: 0,
+            pan: 0,
+          });
+          showToast(`Loaded "${file.name}"`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast(`Unsupported or corrupted audio: ${file.name}`, 'error');
+        }
+      }
+      renderTracks();
+    }
+
+    // ---------- Render Presets & FX Rack ----------
+    function renderPresetsAndFx() {
+      const pGrid = $('presets-grid');
+      pGrid.innerHTML = '';
+      Object.keys(PRESETS).forEach((name) => {
+        const btn = document.createElement('button');
+        btn.className = `preset-btn px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 text-xs font-semibold text-gray-200 hover:border-purple-400/60 transition ${state.activePreset === name ? 'active' : ''}`;
+        btn.textContent = name;
+        btn.addEventListener('click', () => applyPreset(name));
+        pGrid.appendChild(btn);
+      });
+
+      const fxGrid = $('fx-rack-grid');
+      fxGrid.innerHTML = '';
+      FX_DEFINITIONS.forEach((def) => {
+        const val = state.fx[def.key];
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-2';
+        card.innerHTML = `
+          <div class="flex justify-between items-center">
+            <label for="fx-${def.key}" class="text-xs font-semibold text-gray-200">${def.label}</label>
+            <span id="fx-val-${def.key}" class="text-xs font-mono text-cyan-400">${val}${def.unit}</span>
+          </div>
+          <input id="fx-${def.key}" type="range" min="${def.min}" max="${def.max}" step="${def.step}" value="${val}" />
+        `;
+        fxGrid.appendChild(card);
+
+        const slider = card.querySelector('input');
+        slider.addEventListener('input', () => {
+          const v = parseFloat(slider.value);
+          state.fx[def.key] = v;
+          state.activePreset = 'Custom Mix';
+          $(`fx-val-${def.key}`).textContent = `${v}${def.unit}`;
+          updatePresetBadges();
+          applyFxToLiveNodes();
+        });
+      });
+    }
+
+    function updatePresetBadges() {
+      $('header-preset-badge').textContent = state.activePreset;
+      $('sidebar-preset-name').textContent = `Preset: ${state.activePreset}`;
+      $('export-preset-info').textContent = state.activePreset;
+      document.querySelectorAll('.preset-btn').forEach((b) => {
+        b.classList.toggle('active', b.textContent === state.activePreset);
+      });
+    }
+
+    function applyPreset(name) {
+      if (!PRESETS[name]) return;
+      state.activePreset = name;
+      state.fx = { ...PRESETS[name] };
+      FX_DEFINITIONS.forEach((def) => {
+        const el = $(`fx-${def.key}`);
+        const valEl = $(`fx-val-${def.key}`);
+        if (el) el.value = state.fx[def.key];
+        if (valEl) valEl.textContent = `${state.fx[def.key]}${def.unit}`;
+      });
+      updatePresetBadges();
+      applyFxToLiveNodes();
+      showToast(`Applied "${name}" preset`, 'success');
+    }
+
+    // ---------- Live Visualizer & Transport Loop ----------
+    const visCanvas = $('visualizer-canvas');
+    const visCtx = visCanvas.getContext('2d');
+
+    function resizeVisualizer() {
+      const rect = visCanvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      visCanvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      visCanvas.height = Math.max(120, Math.floor(rect.height * dpr));
+      visCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawVisualizer() {
+      requestAnimationFrame(drawVisualizer);
+      const w = visCanvas.clientWidth || 300;
+      const h = visCanvas.clientHeight || 150;
+      visCtx.fillStyle = 'rgba(6, 6, 11, 0.35)';
+      visCtx.fillRect(0, 0, w, h);
+
+      // Update transport scrubber
+      if (state.isPlaying && audioCtx) {
+        const total = getTotalDuration();
+        const cur = audioCtx.currentTime - state.playStartTime;
+        if (total > 0 && cur >= total) {
+          if (state.loop) {
+            startPlayback(0);
+          } else {
+            stopPlayback();
+          }
+        } else {
+          state.playOffset = cur;
+          $('time-current').textContent = fmtTime(cur);
+          $('master-scrubber').value = total > 0 ? Math.min(100, (cur / total) * 100) : 0;
+        }
+      }
+
+      if (!masterNodes) return;
+      const analyser = masterNodes.analyser;
+      const bufLen = analyser.frequencyBinCount;
+      const freqData = new Uint8Array(bufLen);
+      const timeData = new Uint8Array(bufLen);
+      analyser.getByteFrequencyData(freqData);
+      analyser.getByteTimeDomainData(timeData);
+
+      if (state.visMode === 'bars') {
+        const barW = (w / bufLen) * 2.1;
+        let x = 0;
+        for (let i = 0; i < bufLen; i++) {
+          const v = freqData[i] / 255;
+          const barH = v * (h - 10);
+          const grad = visCtx.createLinearGradient(0, h, 0, h - barH);
+          grad.addColorStop(0, '#a855f7');
+          grad.addColorStop(0.5, '#3b82f6');
+          grad.addColorStop(1, '#06b6d4');
+          visCtx.fillStyle = grad;
+          visCtx.fillRect(x, h - barH, barW - 1.5, barH);
+          x += barW;
+          if (x > w) break;
+        }
+      } else if (state.visMode === 'waveform') {
+        visCtx.lineWidth = 2.2;
+        visCtx.strokeStyle = '#06b6d4';
+        visCtx.beginPath();
+        const slice = w / bufLen;
+        let x = 0;
+        for (let i = 0; i < bufLen; i++) {
+          const y = (timeData[i] / 128) * (h / 2);
+          i === 0 ? visCtx.moveTo(x, y) : visCtx.lineTo(x, y);
+          x += slice;
+        }
+        visCtx.stroke();
+      } else if (state.visMode === 'bass') {
+        let bassSum = 0;
+        for (let i = 0; i < 16; i++) bassSum += freqData[i];
+        const avg = bassSum / 16 / 255;
+        const r = 18 + avg * Math.min(w, h) * 0.36;
+        const cx = w / 2, cy = h / 2;
+        const grad = visCtx.createRadialGradient(cx, cy, r * 0.15, cx, cy, r);
+        grad.addColorStop(0, 'rgba(6, 182, 212, 0.9)');
+        grad.addColorStop(0.55, 'rgba(168, 85, 247, 0.55)');
+        grad.addColorStop(1, 'rgba(59, 130, 246, 0.05)');
+        visCtx.fillStyle = grad;
+        visCtx.beginPath();
+        visCtx.arc(cx, cy, r, 0, Math.PI * 2);
+        visCtx.fill();
+      } else if (state.visMode === 'spectrum') {
+        visCtx.beginPath();
+        visCtx.moveTo(0, h);
+        for (let i = 0; i < bufLen; i++) {
+          const x = (i / (bufLen - 1)) * w;
+          const y = h - (freqData[i] / 255) * (h - 12);
+          visCtx.lineTo(x, y);
+        }
+        visCtx.lineTo(w, h);
+        visCtx.closePath();
+        const grad = visCtx.createLinearGradient(0, 0, w, 0);
+        grad.addColorStop(0, 'rgba(168, 85, 247, 0.65)');
+        grad.addColorStop(0.5, 'rgba(59, 130, 246, 0.65)');
+        grad.addColorStop(1, 'rgba(6, 182, 212, 0.65)');
+        visCtx.fillStyle = grad;
+        visCtx.fill();
+      }
+    }
+
+    // ---------- Voice Recorder Studio (MediaRecorder API) ----------
+    let mediaRecorder = null;
+    let recChunks = [];
+    let recBlob = null;
+    let recStream = null;
+    let recTimerInterval = null;
+    let recSeconds = 0;
+
+    function updateRecTimer() {
+      recSeconds++;
+      const m = String(Math.floor(recSeconds / 60)).padStart(2, '0');
+      const s = String(recSeconds % 60).padStart(2, '0');
+      $('rec-timer').textContent = `${m}:${s}`;
+    }
+
+    $('rec-start-btn').addEventListener('click', async () => {
+      try {
+        recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(recStream);
+        recChunks = [];
+        recSeconds = 0;
+        $('rec-timer').textContent = '00:00';
+
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          recBlob = new Blob(recChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+          const url = URL.createObjectURL(recBlob);
+          $('rec-audio-player').src = url;
+          $('rec-file-size').textContent = fmtBytes(recBlob.size);
+          $('rec-preview-box').classList.remove('hidden');
+          if (recStream) recStream.getTracks().forEach((tr) => tr.stop());
+          clearInterval(recTimerInterval);
+          $('rec-indicator').className = 'w-2.5 h-2.5 rounded-full bg-gray-500';
+          $('rec-status-text').textContent = 'Ready';
+        };
+
+        mediaRecorder.start();
+        if ($('rec-play-bg').checked && state.tracks.length > 0) startPlayback(0);
+
+        recTimerInterval = setInterval(updateRecTimer, 1000);
+        $('rec-indicator').className = 'w-2.5 h-2.5 rounded-full bg-red-500 rec-dot';
+        $('rec-status-text').textContent = 'Recording';
+        $('rec-start-btn').disabled = true;
+        $('rec-pause-btn').disabled = false;
+        $('rec-stop-btn').disabled = false;
+        showToast('Microphone recording started', 'info');
+      } catch (err) {
+        showToast('Microphone access denied or unavailable.', 'error');
+      }
+    });
+
+    $('rec-pause-btn').addEventListener('click', () => {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.pause();
+        clearInterval(recTimerInterval);
+        $('rec-pause-btn').classList.add('hidden');
+        $('rec-resume-btn').classList.remove('hidden');
+        $('rec-resume-btn').disabled = false;
+        $('rec-status-text').textContent = 'Paused';
+      }
+    });
+
+    $('rec-resume-btn').addEventListener('click', () => {
+      if (mediaRecorder && mediaRecorder.state === 'paused') {
+        mediaRecorder.resume();
+        recTimerInterval = setInterval(updateRecTimer, 1000);
+        $('rec-resume-btn').classList.add('hidden');
+        $('rec-pause-btn').classList.remove('hidden');
+        $('rec-status-text').textContent = 'Recording';
+      }
+    });
+
+    $('rec-stop-btn').addEventListener('click', () => {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+      stopPlayback();
+      $('rec-start-btn').disabled = false;
+      $('rec-pause-btn').disabled = true;
+      $('rec-resume-btn').disabled = true;
+      $('rec-pause-btn').classList.remove('hidden');
+      $('rec-resume-btn').classList.add('hidden');
+      $('rec-stop-btn').disabled = true;
+    });
+
+    $('voice-reverb').addEventListener('input', (e) => $('val-voice-reverb').textContent = `${e.target.value}%`);
+    $('voice-echo').addEventListener('input', (e) => $('val-voice-echo').textContent = `${e.target.value}%`);
+
+    $('rec-discard-btn').addEventListener('click', () => {
+      recBlob = null;
+      $('rec-preview-box').classList.add('hidden');
+      $('rec-timer').textContent = '00:00';
+    });
+
+    $('rec-add-track-btn').addEventListener('click', async () => {
+      if (!recBlob) return;
+      const ctx = ensureAudioContext();
+      try {
+        const arr = await recBlob.arrayBuffer();
+        const buffer = await ctx.decodeAudioData(arr);
+        // Apply optional voice reverb/echo mix to global rack if toggled
+        const vr = parseInt($('voice-reverb').value, 10);
+        const ve = parseInt($('voice-echo').value, 10);
+        if (vr > 0) state.fx.reverb = Math.max(state.fx.reverb, vr);
+        if (ve > 0) state.fx.echo = Math.max(state.fx.echo, ve);
+        applyFxToLiveNodes();
+
+        state.tracks.push({
+          id: 'trk_' + Date.now(),
+          name: `Vocal Take ${state.tracks.length + 1}`,
+          size: recBlob.size,
+          duration: buffer.duration,
+          buffer,
+          volume: 1.0,
+          muted: false,
+          solo: false,
+          offset: 0,
+          trimStart: 0,
+          trimEnd: buffer.duration,
+          fadeIn: 0,
+          fadeOut: 0,
+          pan: 0,
+        });
+        renderTracks();
+        showToast('Vocal take added to Music Studio!', 'success');
+        switchTab('studio');
+      } catch {
+        showToast('Could not decode recorded audio.', 'error');
+      }
+    });
+
+    // ---------- Export Studio (OfflineAudioContext -> WAV) ----------
+    function encodeWAV(audioBuffer, bitDepth = 16) {
+      const numCh = audioBuffer.numberOfChannels;
+      const sampleRate = audioBuffer.sampleRate;
+      const bytesPerSample = bitDepth / 8;
+      const length = audioBuffer.length * numCh * bytesPerSample;
+      const buffer = new ArrayBuffer(44 + length);
+      const view = new DataView(buffer);
+
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + length, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numCh, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * numCh * bytesPerSample, true);
+      view.setUint16(32, numCh * bytesPerSample, true);
+      view.setUint16(34, bitDepth, true);
+      writeStr(36, 'data');
+      view.setUint32(40, length, true);
+
+      const channels = [];
+      for (let c = 0; c < numCh; c++) channels.push(audioBuffer.getChannelData(c));
+      let offset = 44;
+      for (let i = 0; i < audioBuffer.length; i++) {
+        for (let c = 0; c < numCh; c++) {
+          let sample = Math.max(-1, Math.min(1, channels[c][i]));
+          if (bitDepth === 16) {
+            view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+            offset += 2;
+          } else {
+            const val = Math.floor(sample < 0 ? sample * 0x800000 : sample * 0x7FFFFF);
+            view.setUint8(offset, val & 0xFF);
+            view.setUint8(offset + 1, (val >> 8) & 0xFF);
+            view.setUint8(offset + 2, (val >> 16) & 0xFF);
+            offset += 3;
+          }
+        }
+      }
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    $('render-export-btn').addEventListener('click', async () => {
+      if (state.tracks.length === 0) {
+        showToast('Add at least one audio track before exporting.', 'error');
+        return;
+      }
+      const totalDur = getTotalDuration();
+      if (totalDur <= 0.05) {
+        showToast('Project duration is too short to export.', 'error');
+        return;
+      }
+
+      const sampleRate = parseInt($('export-samplerate').value, 10);
+      const bitDepth = $('export-format').value === 'wav-24' ? 24 : 16;
+      const tail = state.fx.reverb > 0 || state.fx.echo > 0 ? 2.2 : 0.2;
+
+      $('export-progress-wrap').classList.remove('hidden');
+      $('export-progress-bar').style.width = '25%';
+      $('export-progress-pct').textContent = '25%';
+      $('export-progress-label').textContent = 'Building OfflineAudioContext DSP chain...';
+
+      try {
+        const offline = new OfflineAudioContext(2, Math.ceil((totalDur + tail) * sampleRate), sampleRate);
+        const fx = state.fx;
+
+        const input = offline.createGain();
+        const bass = offline.createBiquadFilter(); bass.type = 'lowshelf'; bass.frequency.value = 100; bass.gain.value = fx.bass;
+        const treble = offline.createBiquadFilter(); treble.type = 'highshelf'; treble.frequency.value = 8000; treble.gain.value = fx.treble;
+        const eqLow = offline.createBiquadFilter(); eqLow.type = 'peaking'; eqLow.frequency.value = 120; eqLow.gain.value = fx.eqLow;
+        const eqMid = offline.createBiquadFilter(); eqMid.type = 'peaking'; eqMid.frequency.value = 1000; eqMid.gain.value = fx.eqMid;
+        const eqHigh = offline.createBiquadFilter(); eqHigh.type = 'peaking'; eqHigh.frequency.value = 6000; eqHigh.gain.value = fx.eqHigh;
+        const hp = offline.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = fx.highpass;
+        const lp = offline.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = fx.lowpass;
+        const dist = offline.createWaveShaper(); dist.curve = makeDistortionCurve(fx.distortion);
+        const comp = offline.createDynamicsCompressor();
+        comp.threshold.value = -fx.compressor * 0.4;
+        comp.ratio.value = 1 + (fx.compressor / 100) * 11;
+
+        const dry = offline.createGain();
+        const conv = offline.createConvolver(); conv.buffer = createImpulseResponse(offline);
+        const revWet = offline.createGain(); revWet.gain.value = fx.reverb / 100;
+        const dly = offline.createDelay(1.5); dly.delayTime.value = fx.delayTime;
+        const fb = offline.createGain(); fb.gain.value = Math.min(0.75, (fx.echo / 100) * 0.65);
+        const dlyWet = offline.createGain(); dlyWet.gain.value = (fx.echo / 100) * 0.85;
+        const master = offline.createGain(); master.gain.value = fx.volume / 100;
+
+        input.connect(bass); bass.connect(treble); treble.connect(eqLow); eqLow.connect(eqMid);
+        eqMid.connect(eqHigh); eqHigh.connect(hp); hp.connect(lp); lp.connect(dist); dist.connect(comp);
+        comp.connect(dry); dry.connect(master);
+        comp.connect(conv); conv.connect(revWet); revWet.connect(master);
+        comp.connect(dly); dly.connect(fb); fb.connect(dly); dly.connect(dlyWet); dlyWet.connect(master);
+        master.connect(offline.destination);
+
+        const hasSolo = state.tracks.some((t) => t.solo);
+        state.tracks.forEach((t) => {
+          if (hasSolo ? !t.solo : t.muted) return;
+          const src = offline.createBufferSource();
+          src.buffer = t.buffer;
+          src.playbackRate.value = fx.speed;
+          const g = offline.createGain();
+          const playLen = Math.max(0.05, t.trimEnd - t.trimStart);
+          g.gain.setValueAtTime(t.volume, t.offset);
+          if (t.fadeIn > 0) {
+            g.gain.setValueAtTime(0.0001, t.offset);
+            g.gain.linearRampToValueAtTime(t.volume, t.offset + Math.min(t.fadeIn, playLen / fx.speed));
+          }
+          if (t.fadeOut > 0) {
+            const fs = t.offset + Math.max(0, playLen / fx.speed - t.fadeOut);
+            g.gain.setValueAtTime(t.volume, fs);
+            g.gain.linearRampToValueAtTime(0.0001, t.offset + playLen / fx.speed);
+          }
+          src.connect(g);
+          g.connect(input);
+          src.start(t.offset, t.trimStart, playLen);
+        });
+
+        $('export-progress-bar').style.width = '60%';
+        $('export-progress-pct').textContent = '60%';
+        $('export-progress-label').textContent = 'Rendering final audio...';
+
+        const rendered = await offline.startRendering();
+        const wavBlob = encodeWAV(rendered, bitDepth);
+        const url = URL.createObjectURL(wavBlob);
+        const fname = ($('export-filename').value.trim() || 'SHV_STUDIO_SONG_Mix') + '.wav';
+
+        const dl = $('export-download-link');
+        dl.href = url;
+        dl.download = fname;
+        dl.classList.remove('hidden');
+
+        $('export-progress-bar').style.width = '100%';
+        $('export-progress-pct').textContent = '100%';
+        $('export-progress-label').textContent = 'Export complete! Downloading...';
+        dl.click();
+        showToast(`Exported ${fname} (${fmtBytes(wavBlob.size)})`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Export failed: ' + err.message, 'error');
+      }
+    });
+
+    // ---------- IndexedDB Project Management ----------
+    const DB_NAME = 'SHV_Studio_DB';
+    const STORE_NAME = 'projects';
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveCurrentProject() {
+      const db = await openDB();
+      state.projectName = $('project-name-input').value.trim() || 'Untitled Session';
+      $('sidebar-project-name').textContent = state.projectName;
+      const record = {
+        id: state.projectId,
+        name: state.projectName,
+        preset: state.activePreset,
+        fx: { ...state.fx },
+        trackMeta: state.tracks.map((t) => ({ name: t.name, duration: t.duration, volume: t.volume, offset: t.offset })),
+        updatedAt: new Date().toISOString(),
+      };
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(record);
+        tx.oncomplete = () => {
+          showToast(`Saved "${record.name}" to IndexedDB`, 'success');
+          loadProjectsList();
+          resolve();
+        };
+      });
+    }
+
+    async function loadProjectsList() {
+      try {
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => {
+          const list = req.result || [];
+          $('stat-projects').textContent = list.length;
+          const wrap = $('projects-list');
+          if (list.length === 0) {
+            wrap.innerHTML = `<div class="studio-card p-6 text-sm text-gray-400 col-span-full text-center">No saved projects yet. Click "Save Current" to store your session in IndexedDB.</div>`;
+            return;
+          }
+          wrap.innerHTML = '';
+          list.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')).forEach((p) => {
+            const card = document.createElement('div');
+            card.className = 'studio-card p-4 space-y-2';
+            card.innerHTML = `
+              <div class="flex justify-between items-start gap-2">
+                <div class="min-w-0">
+                  <p class="font-bold text-sm text-white truncate">${p.name}</p>
+                  <p class="text-[11px] text-cyan-400">Preset: ${p.preset || 'Custom Mix'}</p>
+                </div>
+                <span class="text-[10px] text-gray-500">${(p.updatedAt || '').slice(0, 10)}</span>
+              </div>
+              <p class="text-[11px] text-gray-400">${(p.trackMeta || []).length} track(s) metadata saved</p>
+              <div class="flex gap-2 pt-2">
+                <button data-open="${p.id}" class="btn-secondary px-3 py-1.5 text-xs flex-1">Load Settings</button>
+                <button data-del="${p.id}" class="btn-secondary px-3 py-1.5 text-xs text-red-300">Delete</button>
+              </div>
+            `;
+            wrap.appendChild(card);
+
+            card.querySelector('[data-open]').addEventListener('click', () => {
+              state.projectId = p.id;
+              state.projectName = p.name;
+              state.activePreset = p.preset || 'Custom Mix';
+              state.fx = { ...PRESETS['Custom Mix'], ...(p.fx || {}) };
+              $('project-name-input').value = p.name;
+              $('sidebar-project-name').textContent = p.name;
+              renderPresetsAndFx();
+              updatePresetBadges();
+              applyFxToLiveNodes();
+              showToast(`Loaded project "${p.name}"`, 'success');
+            });
+
+            card.querySelector('[data-del]').addEventListener('click', async () => {
+              const d = await openDB();
+              const t = d.transaction(STORE_NAME, 'readwrite');
+              t.objectStore(STORE_NAME).delete(p.id);
+              t.oncomplete = () => { showToast('Project deleted', 'info'); loadProjectsList(); };
+            });
+          });
+        };
+      } catch (e) { console.error(e); }
+    }
+
+    // ---------- Navigation ----------
+    const TAB_TITLES = {
+      dashboard: 'Home Dashboard',
+      studio: 'Music Studio',
+      recorder: 'Voice Recorder',
+      effects: 'Audio Effects & Presets',
+      export: 'Export Studio',
+      projects: 'My Projects',
+      about: 'About SHV STUDIO SONG',
+    };
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-section').forEach((s) => s.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach((n) => n.classList.remove('active'));
+      const sec = $(`tab-${tab}`);
+      if (sec) sec.classList.add('active');
+      const nav = document.querySelector(`.nav-item[data-tab="${tab}"]`);
+      if (nav) nav.classList.add('active');
+      $('page-title').textContent = TAB_TITLES[tab] || 'SHV STUDIO SONG';
+      if (tab === 'studio') {
+        resizeVisualizer();
+        state.tracks.forEach((t) => {
+          const c = $(`wave-${t.id}`);
+          if (c && t.buffer) drawWaveform(c, t.buffer);
+        });
+      }
+    }
+
+    // ---------- Bind Global Events ----------
+    document.querySelectorAll('.nav-item').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.querySelectorAll('[data-goto]').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.goto));
+    });
+    $('quick-export-btn').addEventListener('click', () => switchTab('export'));
+
+    // Dropzone
+    const dropzone = $('dropzone');
+    const fileInput = $('audio-file-input');
+    dropzone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => { if (e.target.files.length) handleAudioFiles(e.target.files); fileInput.value = ''; });
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dropzone-active'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dropzone-active'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dropzone-active');
+      if (e.dataTransfer.files.length) handleAudioFiles(e.dataTransfer.files);
+    });
+
+    // Transport Controls
+    $('transport-play').addEventListener('click', () => startPlayback(state.playOffset));
+    $('transport-pause').addEventListener('click', pausePlayback);
+    $('transport-stop').addEventListener('click', stopPlayback);
+    $('transport-loop').addEventListener('click', () => {
+      state.loop = !state.loop;
+      $('loop-state').textContent = state.loop ? 'ON' : 'OFF';
+      $('loop-state').className = state.loop ? 'text-cyan-400 font-semibold' : 'text-gray-400 font-semibold';
+    });
+    $('master-scrubber').addEventListener('input', (e) => {
+      const total = getTotalDuration();
+      const target = (parseFloat(e.target.value) / 100) * total;
+      state.playOffset = target;
+      $('time-current').textContent = fmtTime(target);
+      if (state.isPlaying) startPlayback(target);
+    });
+    $('clear-tracks-btn').addEventListener('click', () => {
+      stopPlayback();
+      state.tracks = [];
+      renderTracks();
+      showToast('All tracks cleared', 'info');
+    });
+
+    // Visualizer Mode Buttons
+    document.querySelectorAll('.vis-mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.visMode = btn.dataset.vis;
+        document.querySelectorAll('.vis-mode-btn').forEach((b) => {
+          b.className = 'vis-mode-btn text-[11px] px-2.5 py-1 rounded-lg border border-white/10 bg-white/5 text-gray-300';
+        });
+        btn.className = 'vis-mode-btn active text-[11px] px-2.5 py-1 rounded-lg border border-cyan-500/50 bg-cyan-500/20 text-cyan-200';
+      });
+    });
+
+    // Reset FX
+    $('reset-fx-btn').addEventListener('click', () => applyPreset('Custom Mix'));
+
+    // Project Controls
+    $('proj-save-btn').addEventListener('click', saveCurrentProject);
+    $('sidebar-save-btn').addEventListener('click', saveCurrentProject);
+    $('mobile-save-btn').addEventListener('click', saveCurrentProject);
+    $('proj-new-btn').addEventListener('click', () => {
+      stopPlayback();
+      state.projectId = 'proj_' + Date.now();
+      state.projectName = 'Untitled Session';
+      state.tracks = [];
+      $('project-name-input').value = state.projectName;
+      $('sidebar-project-name').textContent = state.projectName;
+      applyPreset('Custom Mix');
+      renderTracks();
+      showToast('Created new session', 'success');
+    });
+    $('proj-export-json-btn').addEventListener('click', () => {
+      const data = {
+        app: 'SHV STUDIO SONG',
+        projectName: state.projectName,
+        preset: state.activePreset,
+        fx: state.fx,
+        tracks: state.tracks.map((t) => ({ name: t.name, duration: t.duration, volume: t.volume, offset: t.offset, trimStart: t.trimStart, trimEnd: t.trimEnd })),
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${state.projectName.replace(/\s+/g, '_')}.json`;
+      a.click();
+      showToast('Project JSON exported', 'success');
+    });
+
+    // Window Resize
+    window.addEventListener('resize', () => {
+      resizeVisualizer();
+    });
+
+    // ---------- Initialization ----------
+    window.onload = function () {
+      renderPresetsAndFx();
+      renderTracks();
+      loadProjectsList();
+      resizeVisualizer();
+      drawVisualizer();
+    };
+  </script>
+</body>
+</html>
